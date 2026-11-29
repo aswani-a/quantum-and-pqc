@@ -19,3 +19,16 @@ class TestQuantumAlgorithms(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+from src.cryptanalysis.bb84_qkd import run_bb84_protocol
+from src.foundations.quantum_teleportation import run_quantum_teleportation
+
+class TestQKDAndTeleportation(unittest.TestCase):
+    def test_bb84_clean_channel_zero_qber(self):
+        res = run_bb84_protocol(num_bits=50, eavesdropper=False)
+        self.assertEqual(res["qber"], 0.0)
+        self.assertFalse(res["eavesdropper_detected"])
+
+    def test_quantum_teleportation_fidelity(self):
+        counts = run_quantum_teleportation(prepare_one=True, shots=256)
+        self.assertEqual(counts.get("1", 0), 256)
