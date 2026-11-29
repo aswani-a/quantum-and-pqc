@@ -47,3 +47,18 @@ class TestOracleAlgorithms(unittest.TestCase):
         secret = "110101"
         res = run_bernstein_vazirani(secret, shots=256)
         self.assertEqual(res["recovered_secret"], secret)
+
+import rust_pqc_bindings as rpqc
+
+class TestRustPyO3Bindings(unittest.TestCase):
+    def test_pyo3_mldsa_sign_verify(self):
+        pk, sk = rpqc.mldsa_keygen()
+        sig = rpqc.mldsa_sign(sk, b"quantum-safe")
+        self.assertTrue(rpqc.mldsa_verify(pk, b"quantum-safe", sig))
+        self.assertFalse(rpqc.mldsa_verify(pk, b"forged", sig))
+
+    def test_pyo3_mlkem_handshake(self):
+        ek, dk = rpqc.mlkem_keygen()
+        ss1, ct = rpqc.mlkem_encaps(ek)
+        ss2 = rpqc.mlkem_decaps(dk, ct)
+        self.assertEqual(ss1, ss2)

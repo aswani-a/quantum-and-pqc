@@ -1,11 +1,15 @@
 [package]
-name = "rust_pqc_algorithms"
+name = "rust_pqc_bindings"
 version = "0.1.0"
 edition = "2021"
-description = "NIST Post-Quantum Cryptography algorithms (ML-KEM, ML-DSA, SLH-DSA) in Rust"
+description = "PyO3 Python bindings for NIST ML-KEM-768 and ML-DSA-65 in Rust"
+
+[lib]
+name = "rust_pqc_bindings"
+crate-type = ["cdylib"]
 
 [dependencies]
+pyo3 = { version = "0.23", features = ["extension-module"] }
 ml-kem = "0.2.1"
 ml-dsa = "0.0.4"
-slh-dsa = "0.0.3"
 rand = "0.8"
