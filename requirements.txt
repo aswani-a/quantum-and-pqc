@@ -1,9 +1,12 @@
 contourpy==1.4.0
 cycler==0.12.1
+dilithium-py==1.5.1
 dill==0.4.1
 fonttools==4.69.1
 kiwisolver==1.5.1
+kyber-py==1.2.0
 matplotlib==3.11.2
+maturin==1.16.0
 numpy==2.5.5
 packaging==26.4
 pillow==13.0.0
@@ -12,6 +15,7 @@ pyparsing==3.3.3
 python-dateutil==4.0.0
 qiskit==2.6.2
 qiskit-aer==0.18.4
+-e git+https://github.com/aswani-a/quantum-and-pqc.git@ef58127cccf9e2d45d26f33d27c5778a52516007#egg=rust_pqc_bindings
 rustworkx==0.18.1
 scipy==1.18.1
 stevedore==5.10.0

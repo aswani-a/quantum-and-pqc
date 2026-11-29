@@ -348,6 +348,7 @@ dependencies = [
  "ml-kem",
  "pyo3",
  "rand",
+ "rand_chacha",
 ]
 
 [[package]]
