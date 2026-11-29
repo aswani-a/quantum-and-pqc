@@ -1,9 +1,9 @@
-name: Quantum Algorithms CI
+name: Quantum & Rust PQC CI
 
 on: [push, pull_request]
 
 jobs:
-  test:
+  qiskit-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -12,5 +12,15 @@ jobs:
           python-version: "3.12"
       - name: Install Qiskit
         run: pip install qiskit qiskit-aer
-      - name: Run Quantum Tests
+      - name: Run Quantum Circuit Tests
         run: PYTHONPATH=. python -m unittest discover -s tests -v
+
+  rust-pqc-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+      - name: Run Rust PQC Tests (ML-KEM, ML-DSA, SLH-DSA)
+        working-directory: rust_pqc
+        run: cargo test --release
