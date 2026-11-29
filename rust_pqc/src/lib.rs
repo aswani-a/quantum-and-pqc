@@ -11,9 +11,10 @@ use rand::rngs::OsRng;
 fn mldsa_keygen<'py>(py: Python<'py>) -> PyResult<(Bound<'py, PyBytes>, Bound<'py, PyBytes>)> {
     let mut rng = OsRng;
     let kp = MlDsa65::key_gen(&mut rng);
-    let pk = PyBytes::new(py, kp.verifying_key().encode().as_slice());
-    let sk = PyBytes::new(py, kp.signing_key().encode().as_slice());
-    Ok((pk, sk))
+    Ok((
+        PyBytes::new(py, kp.verifying_key().encode().as_slice()),
+        PyBytes::new(py, kp.signing_key().encode().as_slice()),
+    ))
 }
 
 #[pyfunction]
@@ -39,9 +40,10 @@ fn mldsa_verify(pk_bytes: &[u8], message: &[u8], sig_bytes: &[u8]) -> PyResult<b
 fn mlkem_keygen<'py>(py: Python<'py>) -> PyResult<(Bound<'py, PyBytes>, Bound<'py, PyBytes>)> {
     let mut rng = OsRng;
     let (dk, ek) = MlKem768::generate(&mut rng);
-    let ek_py = PyBytes::new(py, ek.as_bytes().as_slice());
-    let dk_py = PyBytes::new(py, dk.as_bytes().as_slice());
-    Ok((ek_py, dk_py))
+    Ok((
+        PyBytes::new(py, ek.as_bytes().as_slice()),
+        PyBytes::new(py, dk.as_bytes().as_slice()),
+    ))
 }
 
 #[pyfunction]

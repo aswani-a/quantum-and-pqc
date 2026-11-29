@@ -1,30 +1,29 @@
-# Quantum & Post-Quantum Algorithms Lab (Qiskit + Rust)
+# Quantum & Post-Quantum Algorithms Lab (Qiskit + Rust PyO3)
 
 ![CI Status](https://github.com)
 
-Implementations of foundational quantum algorithms in **Python (Qiskit)** alongside native **Rust** implementations of all three NIST Post-Quantum Cryptography standards (FIPS 203, 204, and 205).
+A unified laboratory combining **Qiskit** quantum computing/cryptanalysis circuits with native **Rust** NIST Post-Quantum Cryptography (**ML-KEM-768** & **ML-DSA-65**) exposed to Python via **PyO3 + maturin**.
 
-## Part 1: Quantum Computing & Cryptanalysis (`src/` — Qiskit)
-1. **Bell States & Entanglement (`src/foundations/bell_state.py`)**
-2. **Quantum Teleportation (`src/foundations/quantum_teleportation.py`)**
-3. **Deutsch–Jozsa Algorithm (`src/foundations/deutsch_jozsa.py`)**
-4. **Bernstein–Vazirani Algorithm (`src/search/bernstein_vazirani.py`)**
-5. **Grover's Search (`src/search/grovers_search.py`)**
-6. **Shor's Period-Finding (`src/cryptanalysis/shors_period_finding.py`)**
-7. **BB84 Quantum Key Distribution (`src/cryptanalysis/bb84_qkd.py`)**
+## Implemented Algorithms
+### 1. Quantum Computing & Cryptanalysis (`src/` — Qiskit)
+- **Bell States & Entanglement** (`src/foundations/bell_state.py`)
+- **Quantum Teleportation** (`src/foundations/quantum_teleportation.py`)
+- **Deutsch–Jozsa Algorithm** (`src/foundations/deutsch_jozsa.py`)
+- **Bernstein–Vazirani Algorithm** (`src/search/bernstein_vazirani.py`)
+- **Grover's Search** (`src/search/grovers_search.py`)
+- **Shor's Period-Finding** (`src/cryptanalysis/shors_period_finding.py`)
+- **BB84 Quantum Key Distribution** (`src/cryptanalysis/bb84_qkd.py`)
 
-## Part 2: Post-Quantum Cryptography (`rust_pqc/` — Rust)
-- **FIPS 203 (`ML-KEM-768`):** Module-Lattice Key Encapsulation Mechanism
-- **FIPS 204 (`ML-DSA-65`):** Module-Lattice Digital Signature Algorithm
-- **FIPS 205 (`SLH-DSA-SHA2-128f`):** Stateless Hash-Based Digital Signatures
+### 2. Native Rust Post-Quantum Cryptography (`rust_pqc/` — PyO3 Python Bindings)
+- **ML-KEM-768 (FIPS 203)** & **ML-DSA-65 (FIPS 204)** compiled to a native Python extension via `maturin`.
+- **Unified Experiment (`experiments/quantum_attack_vs_rust_pqc.py`):** Simulates Shor's factoring attack alongside native Rust PQC defense and 100-iteration FFI benchmarks.
 
 ## Quickstart
 ```bash
-# Run Qiskit quantum tests
 python3 -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
-PYTHONPATH=. python3 -m unittest discover -s tests -v
+pip install -r requirements.txt maturin
+(cd rust_pqc && maturin develop --release)
 
-# Run native Rust PQC suite & benchmarks
-cd rust_pqc && cargo run --release && cargo test --release
+PYTHONPATH=. python3 experiments/quantum_attack_vs_rust_pqc.py
+PYTHONPATH=. python3 -m unittest discover -s tests -v
 ```
