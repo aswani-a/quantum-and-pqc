@@ -1,6 +1,6 @@
 # Quantum & Post-Quantum Algorithms Lab (Qiskit + Rust PyO3)
 
-![CI Status](https://github.com)
+![CI Status](https://github.com/aswani-a/quantum-and-pqc/actions/workflows/ci.yml/badge.svg)
 
 A unified laboratory combining **Qiskit** quantum computing/cryptanalysis circuits with native **Rust** NIST Post-Quantum Cryptography (**ML-KEM-768** & **ML-DSA-65**) exposed to Python via **PyO3 + maturin**.
 
