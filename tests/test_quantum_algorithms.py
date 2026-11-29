@@ -32,3 +32,18 @@ class TestQKDAndTeleportation(unittest.TestCase):
     def test_quantum_teleportation_fidelity(self):
         counts = run_quantum_teleportation(prepare_one=True, shots=256)
         self.assertEqual(counts.get("1", 0), 256)
+
+from src.foundations.deutsch_jozsa import run_deutsch_jozsa
+from src.search.bernstein_vazirani import run_bernstein_vazirani
+
+class TestOracleAlgorithms(unittest.TestCase):
+    def test_deutsch_jozsa_constant_and_balanced(self):
+        res_const = run_deutsch_jozsa(3, "constant_one", shots=256)
+        res_bal = run_deutsch_jozsa(3, "balanced", shots=256)
+        self.assertEqual(res_const["classification"], "CONSTANT")
+        self.assertEqual(res_bal["classification"], "BALANCED")
+
+    def test_bernstein_vazirani_secret_recovery(self):
+        secret = "110101"
+        res = run_bernstein_vazirani(secret, shots=256)
+        self.assertEqual(res["recovered_secret"], secret)
