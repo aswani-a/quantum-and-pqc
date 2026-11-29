@@ -28,7 +28,7 @@ class TestQuantumAndRustPQC(unittest.TestCase):
         self.assertEqual(run_bernstein_vazirani("110101", shots=256)["recovered_secret"], "110101")
 
     def test_shor_factors_15(self):
-        self.assertEqual(shor_factor_15(shots=500)["recovered_factors"],)
+        self.assertEqual(shor_factor_15(shots=500)["recovered_factors"], [3, 5])
 
     def test_bb84_clean_channel(self):
         res = run_bb84_protocol(num_bits=50, eavesdropper=False)

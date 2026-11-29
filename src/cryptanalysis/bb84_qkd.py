@@ -21,7 +21,7 @@ def run_bb84_protocol(num_bits: int = 64, eavesdropper: bool = False) -> dict:
             if eve_bases[i] == "X":
                 qc.h(0)
             qc.measure(0, 0)
-            eve_bit = int(list(simulator.run(qc, shots=1).result().get_counts().keys()))
+            eve_bit = int(next(iter(simulator.run(qc, shots=1).result().get_counts().keys())))
             qc = QuantumCircuit(1, 1)
             if eve_bit == 1:
                 qc.x(0)
@@ -31,7 +31,7 @@ def run_bb84_protocol(num_bits: int = 64, eavesdropper: bool = False) -> dict:
         if bob_bases[i] == "X":
             qc.h(0)
         qc.measure(0, 0)
-        bob_results.append(int(list(simulator.run(qc, shots=1).result().get_counts().keys())))
+        bob_results.append(int(next(iter(simulator.run(qc, shots=1).result().get_counts().keys()))))
 
     sifted_a = [alice_bits[i] for i in range(num_bits) if alice_bases[i] == bob_bases[i]]
     sifted_b = [bob_results[i] for i in range(num_bits) if alice_bases[i] == bob_bases[i]]

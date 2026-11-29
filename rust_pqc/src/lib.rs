@@ -1,5 +1,5 @@
-use ml_dsa::signature::{Keypair, Signer, Verifier};
-use ml_dsa::{EncodedSigningKey, EncodedVerifyingKey, MlDsa65, Signature, SigningKey, VerifyingKey};
+use ml_dsa::signature::{Signer, Verifier};
+use ml_dsa::{EncodedSigningKey, KeyGen, EncodedVerifyingKey, MlDsa65, Signature, SigningKey, VerifyingKey};
 use ml_kem::kem::{Decapsulate, Encapsulate};
 use ml_kem::{Ciphertext, Encoded, EncodedSizeUser, KemCore, MlKem768};
 use pyo3::exceptions::PyValueError;
