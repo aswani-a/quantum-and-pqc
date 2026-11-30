@@ -1,4 +1,4 @@
-use ml_dsa::signature::{Signer, Verifier};
+use ml_dsa::signature::{Keypair, RandomizedSigner, Signer, Verifier};
 use ml_dsa::{
     EncodedSigningKey, EncodedVerifyingKey, KeyGen, MlDsa65, Signature, SigningKey, VerifyingKey,
 };
