@@ -16,7 +16,6 @@ pyparsing==3.3.3
 python-dateutil==4.0.0
 qiskit==2.6.2
 qiskit-aer==0.18.4
--e git+https://github.com/aswani-a/quantum-and-pqc.git@848d18650b27cc5da97da8666ffeda540413f9a0#egg=rust_pqc_bindings
 rustworkx==0.18.1
 scipy==1.18.1
 stevedore==5.10.0

@@ -2,6 +2,9 @@ from qiskit import QuantumCircuit
 from qiskit_aer import AerSimulator
 
 def run_bernstein_vazirani(secret_string: str = "10110", shots: int = 512) -> dict:
+    if not secret_string or any(ch not in {"0", "1"} for ch in secret_string):
+        raise ValueError("secret_string must be a non-empty binary string containing only '0' and '1'.")
+
     n = len(secret_string)
     qc = QuantumCircuit(n + 1, n)
     qc.x(n)
