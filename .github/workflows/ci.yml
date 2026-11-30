@@ -38,7 +38,7 @@ jobs:
       - name: Build & Install Rust PyO3 Wheel
         run: |
           maturin build --release --manifest-path rust_pqc/Cargo.toml --out dist
-          pip install dist/*.whl
+          pip install --no-index --find-links dist rust_pqc_bindings
       - name: Run Unified Qiskit + Rust FFI Tests
         env:
           PYTHONPATH: "."
