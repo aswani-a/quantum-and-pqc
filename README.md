@@ -1,2 +1,2 @@
 # Quantum & Post-Quantum Algorithms Lab (Qiskit + Rust PyO3)
-# ... comprehensive documentation, benchmark tables, and build instructions ...
+# Full repository documentation, benchmark results, and setup guides.

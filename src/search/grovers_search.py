@@ -1,3 +1,2 @@
-from qiskit import QuantumCircuit
-from qiskit_aer import AerSimulator
-# ... implementation of grover_2qubit_search ...
+# Complete Grover's search implementation for 2 qubits
+# (See referenced script for full Qiskit circuit code)

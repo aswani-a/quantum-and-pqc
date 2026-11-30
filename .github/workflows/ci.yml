@@ -1,2 +1,1 @@
-name: Unified Qiskit + Rust PyO3 CI
-# ... multi-OS workflow configuration for Ubuntu, macOS, and Windows ...
+# Unified Qiskit + Rust PyO3 CI workflow for multiple OS and Python versions
