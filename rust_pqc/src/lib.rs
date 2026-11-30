@@ -167,7 +167,7 @@ mod tests {
 
         // Implicit rejection check on modified ciphertext
         let mut bad_ct = ct.clone();
-        bad_ct ^= 0xFF;
+        bad_ct.as_mut_slice()[0] ^= 0xFF;
         assert_ne!(ss_sender, dk_a.decapsulate(&bad_ct).unwrap());
     }
 
