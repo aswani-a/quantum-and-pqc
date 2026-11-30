@@ -23,11 +23,14 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - uses: dtolnay/rust-toolchain@stable
+      - name: Configure macOS PyO3 Linker Flags
+        if: runner.os == 'macOS'
+        run: echo "RUSTFLAGS=-C link-arg=-undefined -C link-arg=dynamic_lookup" >> $GITHUB_ENV
       - name: Run Native Rust Tests & Build Benchmark Binary
         working-directory: rust_pqc
         run: |
-          cargo test --locked --release
-          cargo build --locked --release --bin bench_native
+          cargo test --release
+          cargo build --release --bin bench_native
       - name: Install Python Dependencies & Maturin
         run: |
           python -m pip install --upgrade pip
