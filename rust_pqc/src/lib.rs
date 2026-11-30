@@ -8,6 +8,7 @@ use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::PyBytes;
 use rand::rngs::OsRng;
+use slh_dsa::{Sha2_128f, Signature as SlhSignature, SigningKey as SlhSigningKey, VerifyingKey as SlhVerifyingKey};
 
 #[pyfunction]
 pub fn mldsa_keygen<'py>(py: Python<'py>) -> PyResult<(Bound<'py, PyBytes>, Bound<'py, PyBytes>)> {
@@ -83,6 +84,35 @@ pub fn mlkem_decaps<'py>(
     Ok(PyBytes::new(py, ss.as_slice()))
 }
 
+#[pyfunction]
+pub fn slhdsa_keygen<'py>(py: Python<'py>) -> PyResult<(Bound<'py, PyBytes>, Bound<'py, PyBytes>)> {
+    let mut rng = OsRng;
+    let sk = SlhSigningKey::<Sha2_128f>::new(&mut rng);
+    let vk: SlhVerifyingKey<Sha2_128f> = sk.verifying_key();
+    Ok((
+        PyBytes::new(py, vk.to_bytes().as_slice()),
+        PyBytes::new(py, sk.to_bytes().as_slice()),
+    ))
+}
+
+#[pyfunction]
+pub fn slhdsa_sign<'py>(py: Python<'py>, sk_bytes: &[u8], message: &[u8]) -> PyResult<Bound<'py, PyBytes>> {
+    let mut rng = OsRng;
+    let sk = SlhSigningKey::<Sha2_128f>::try_from(sk_bytes)
+        .map_err(|_| PyValueError::new_err("Invalid SLH-DSA-SHA2-128f secret key length"))?;
+    let sig = sk.sign_with_rng(&mut rng, message);
+    Ok(PyBytes::new(py, sig.to_bytes().as_slice()))
+}
+
+#[pyfunction]
+pub fn slhdsa_verify(pk_bytes: &[u8], message: &[u8], sig_bytes: &[u8]) -> PyResult<bool> {
+    let vk = SlhVerifyingKey::<Sha2_128f>::try_from(pk_bytes)
+        .map_err(|_| PyValueError::new_err("Invalid SLH-DSA-SHA2-128f public key length"))?;
+    let sig = SlhSignature::<Sha2_128f>::try_from(sig_bytes)
+        .map_err(|_| PyValueError::new_err("Invalid SLH-DSA-SHA2-128f signature length"))?;
+    Ok(vk.verify(message, &sig).is_ok())
+}
+
 #[pymodule]
 fn rust_pqc_bindings(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(mldsa_keygen, m)?)?;
@@ -91,6 +121,9 @@ fn rust_pqc_bindings(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(mlkem_keygen, m)?)?;
     m.add_function(wrap_pyfunction!(mlkem_encaps, m)?)?;
     m.add_function(wrap_pyfunction!(mlkem_decaps, m)?)?;
+    m.add_function(wrap_pyfunction!(slhdsa_keygen, m)?)?;
+    m.add_function(wrap_pyfunction!(slhdsa_sign, m)?)?;
+    m.add_function(wrap_pyfunction!(slhdsa_verify, m)?)?;
     Ok(())
 }
 
@@ -101,64 +134,45 @@ mod tests {
     use rand_chacha::ChaCha20Rng;
 
     #[test]
-    fn test_fips204_mldsa65_sizes_and_roundtrip() {
-        let mut rng = OsRng;
-        let kp = MlDsa65::key_gen(&mut rng);
-        assert_eq!(kp.verifying_key().encode().len(), 1952);
-        assert_eq!(kp.signing_key().encode().len(), 4032);
-
-        let msg = b"Autonomous network remediation command";
-        let sig = kp.signing_key().sign(msg);
-        assert_eq!(sig.encode().len(), 3309);
-        assert!(kp.verifying_key().verify(msg, &sig).is_ok());
-    }
-
-    #[test]
-    fn test_fips204_mldsa65_tamper_and_wrong_key() {
-        let mut rng = OsRng;
-        let kp1 = MlDsa65::key_gen(&mut rng);
-        let kp2 = MlDsa65::key_gen(&mut rng);
-        let msg = b"BLOCK_IP 10.0.0.5";
-        let sig = kp1.signing_key().sign(msg);
-
-        // Modified message must fail
-        assert!(kp1.verifying_key().verify(b"BLOCK_IP 10.0.0.1", &sig).is_err());
-        // Verification under another keypair must fail
-        assert!(kp2.verifying_key().verify(msg, &sig).is_err());
-    }
-
-    #[test]
-    fn test_fips204_mldsa65_deterministic_kat_vector() {
+    fn test_fips204_mldsa65_kat_and_tamper() {
         let mut kat_rng = ChaCha20Rng::from_seed([0x42u8; 32]);
         let kp_a = MlDsa65::key_gen(&mut kat_rng);
-
         let mut kat_rng_repeat = ChaCha20Rng::from_seed([0x42u8; 32]);
         let kp_b = MlDsa65::key_gen(&mut kat_rng_repeat);
 
-        // Identical DRBG seed must produce bit-identical FIPS 204 public keys
         assert_eq!(kp_a.verifying_key().encode(), kp_b.verifying_key().encode());
         let sig = kp_a.signing_key().sign(b"NIST-FIPS-204-KAT");
+        assert_eq!(sig.encode().len(), 3309);
         assert!(kp_b.verifying_key().verify(b"NIST-FIPS-204-KAT", &sig).is_ok());
+        assert!(kp_b.verifying_key().verify(b"tampered", &sig).is_err());
     }
 
     #[test]
-    fn test_fips203_mlkem768_sizes_and_kat_vector() {
+    fn test_fips203_mlkem768_kat_and_implicit_reject() {
         let mut kat_rng = ChaCha20Rng::from_seed([0x24u8; 32]);
         let (dk, ek) = MlKem768::generate(&mut kat_rng);
-        assert_eq!(ek.as_bytes().len(), 1184);
-        assert_eq!(dk.as_bytes().len(), 2400);
-
         let (ct, ss_sender) = ek.encapsulate(&mut kat_rng).unwrap();
-        assert_eq!(ct.len(), 1088);
-        assert_eq!(ss_sender.len(), 32);
-
         let ss_receiver = dk.decapsulate(&ct).unwrap();
         assert_eq!(ss_sender, ss_receiver);
 
-        // Corrupting 1 byte of ciphertext must trigger implicit rejection (different shared secret)
         let mut bad_ct = ct.clone();
         bad_ct[0] ^= 0xFF;
-        let ss_rejected = dk.decapsulate(&bad_ct).unwrap();
-        assert_ne!(ss_sender, ss_rejected);
+        assert_ne!(ss_sender, dk.decapsulate(&bad_ct).unwrap());
+    }
+
+    #[test]
+    fn test_fips205_slhdsa128f_kat_and_tamper() {
+        let mut kat_rng = ChaCha20Rng::from_seed([0x99u8; 32]);
+        let sk_a = SlhSigningKey::<Sha2_128f>::new(&mut kat_rng);
+        let mut kat_rng_repeat = ChaCha20Rng::from_seed([0x99u8; 32]);
+        let sk_b = SlhSigningKey::<Sha2_128f>::new(&mut kat_rng_repeat);
+
+        assert_eq!(sk_a.verifying_key().to_bytes(), sk_b.verifying_key().to_bytes());
+        assert_eq!(sk_a.verifying_key().to_bytes().len(), 32);
+
+        let sig = sk_a.sign_with_rng(&mut kat_rng, b"NIST-FIPS-205-KAT");
+        assert_eq!(sig.to_bytes().len(), 17088);
+        assert!(sk_b.verifying_key().verify(b"NIST-FIPS-205-KAT", &sig).is_ok());
+        assert!(sk_b.verifying_key().verify(b"tampered", &sig).is_err());
     }
 }

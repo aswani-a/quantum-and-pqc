@@ -2,7 +2,7 @@
 name = "rust_pqc_bindings"
 version = "0.1.0"
 edition = "2021"
-description = "PyO3 Python bindings and native Rust benchmarks for NIST ML-KEM-768 and ML-DSA-65"
+description = "PyO3 Python bindings and native Rust benchmarks for NIST ML-KEM-768, ML-DSA-65, and SLH-DSA-128f"
 
 [lib]
 name = "rust_pqc_bindings"
@@ -16,5 +16,6 @@ path = "src/bin/bench_native.rs"
 pyo3 = { version = "0.23", features = ["extension-module"] }
 ml-kem = "0.2.1"
 ml-dsa = "0.0.4"
+slh-dsa = "0.0.3"
 rand = "0.8"
 rand_chacha = "0.3"

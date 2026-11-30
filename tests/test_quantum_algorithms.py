@@ -49,3 +49,12 @@ class TestQuantumAndRustPQC(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestFips205SlhDsa(unittest.TestCase):
+    def test_pyo3_slhdsa_sign_verify(self):
+        pk, sk = rpqc.slhdsa_keygen()
+        self.assertEqual(len(pk), 32)
+        sig = rpqc.slhdsa_sign(sk, b"fips-205-message")
+        self.assertEqual(len(sig), 17088)
+        self.assertTrue(rpqc.slhdsa_verify(pk, b"fips-205-message", sig))
+        self.assertFalse(rpqc.slhdsa_verify(pk, b"tampered-message", sig))
