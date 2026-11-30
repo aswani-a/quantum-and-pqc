@@ -1,1 +1,3 @@
-# Full source code for src/search/grovers_search.py (refer to repository structure)
+from qiskit import QuantumCircuit
+from qiskit_aer import AerSimulator
+# ... implementation of grover_2qubit_search ...

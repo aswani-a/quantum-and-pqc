@@ -1,1 +1,2 @@
-# Full source code for .github/workflows/ci.yml (refer to repository structure)
+name: Unified Qiskit + Rust PyO3 CI
+# ... multi-OS workflow configuration for Ubuntu, macOS, and Windows ...
