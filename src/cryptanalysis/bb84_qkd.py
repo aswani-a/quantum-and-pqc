@@ -2,12 +2,26 @@ import random
 from qiskit import QuantumCircuit
 from qiskit_aer import AerSimulator
 
-def run_bb84_protocol(num_bits: int = 64, eavesdropper: bool = False) -> dict:
+def run_bb84_protocol(
+    num_bits: int = 128,
+    eavesdropper: bool = False,
+    qber_threshold: float = 0.11,
+    seed: int | None = None,
+) -> dict:
+    """
+    Educational simulation of BB84 quantum key distribution with optional
+    intercept-resend eavesdropping (Eve). Uses Python's RNG for simulation only.
+    """
+    if num_bits < 1:
+        raise ValueError("num_bits must be >= 1")
+
+    rng = random.Random(seed)
+    alice_bits = [rng.randint(0, 1) for _ in range(num_bits)]
+    alice_bases = [rng.choice(["Z", "X"]) for _ in range(num_bits)]
+    bob_bases = [rng.choice(["Z", "X"]) for _ in range(num_bits)]
+    eve_bases = [rng.choice(["Z", "X"]) for _ in range(num_bits)] if eavesdropper else None
+
     simulator = AerSimulator()
-    alice_bits = [random.randint(0, 1) for _ in range(num_bits)]
-    alice_bases = [random.choice(["Z", "X"]) for _ in range(num_bits)]
-    bob_bases = [random.choice(["Z", "X"]) for _ in range(num_bits)]
-    eve_bases = [random.choice(["Z", "X"]) for _ in range(num_bits)]
     bob_results = []
 
     for i in range(num_bits):
@@ -21,7 +35,7 @@ def run_bb84_protocol(num_bits: int = 64, eavesdropper: bool = False) -> dict:
             if eve_bases[i] == "X":
                 qc.h(0)
             qc.measure(0, 0)
-            eve_bit = int(next(iter(simulator.run(qc, shots=1).result().get_counts().keys())))
+            eve_bit = int(next(iter(simulator.run(qc, shots=1).result().get_counts())))
             qc = QuantumCircuit(1, 1)
             if eve_bit == 1:
                 qc.x(0)
@@ -31,15 +45,25 @@ def run_bb84_protocol(num_bits: int = 64, eavesdropper: bool = False) -> dict:
         if bob_bases[i] == "X":
             qc.h(0)
         qc.measure(0, 0)
-        bob_results.append(int(next(iter(simulator.run(qc, shots=1).result().get_counts().keys()))))
+        measured = int(next(iter(simulator.run(qc, shots=1).result().get_counts())))
+        bob_results.append(measured)
 
-    sifted_a = [alice_bits[i] for i in range(num_bits) if alice_bases[i] == bob_bases[i]]
-    sifted_b = [bob_results[i] for i in range(num_bits) if alice_bases[i] == bob_bases[i]]
-    errors = sum(1 for a, b in zip(sifted_a, sifted_b) if a != b)
-    qber = (errors / len(sifted_a)) if sifted_a else 0.0
+    sifted_alice = [alice_bits[i] for i in range(num_bits) if alice_bases[i] == bob_bases[i]]
+    sifted_bob = [bob_results[i] for i in range(num_bits) if alice_bases[i] == bob_bases[i]]
 
+    if not sifted_alice:
+        return {
+            "num_bits": num_bits,
+            "sifted_length": 0,
+            "qber": 0.0,
+            "eavesdropper_detected": False,
+        }
+
+    errors = sum(a != b for a, b in zip(sifted_alice, sifted_bob))
+    qber = errors / len(sifted_alice)
     return {
-        "sifted_key_length": len(sifted_a),
-        "qber": round(qber, 3),
-        "eavesdropper_detected": qber > 0.11,
+        "num_bits": num_bits,
+        "sifted_length": len(sifted_alice),
+        "qber": round(qber, 4),
+        "eavesdropper_detected": qber > qber_threshold,
     }

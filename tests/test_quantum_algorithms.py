@@ -83,3 +83,45 @@ class TestRustPyO3Bindings(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestMalformedPqcInputsAndBB84EdgeCases(unittest.TestCase):
+    def test_mlkem_rejects_malformed_lengths(self):
+        ek, dk = rpqc.mlkem_keygen()
+        _, ct = rpqc.mlkem_encaps(ek)
+        with self.assertRaises(ValueError):
+            rpqc.mlkem_encaps(b"bad-ek")
+        with self.assertRaises(ValueError):
+            rpqc.mlkem_decaps(b"bad-dk", ct)
+        with self.assertRaises(ValueError):
+            rpqc.mlkem_decaps(dk, b"bad-ct")
+
+    def test_mldsa_rejects_malformed_lengths(self):
+        pk, sk = rpqc.mldsa_keygen()
+        sig = rpqc.mldsa_sign(sk, b"msg")
+        with self.assertRaises(ValueError):
+            rpqc.mldsa_sign(b"bad-sk", b"msg")
+        with self.assertRaises(ValueError):
+            rpqc.mldsa_verify(b"bad-pk", b"msg", sig)
+        with self.assertRaises(ValueError):
+            rpqc.mldsa_verify(pk, b"msg", b"bad-sig")
+
+    def test_slhdsa_rejects_malformed_lengths(self):
+        pk, sk = rpqc.slhdsa_keygen()
+        sig = rpqc.slhdsa_sign(sk, b"msg")
+        with self.assertRaises(ValueError):
+            rpqc.slhdsa_sign(b"bad-sk", b"msg")
+        with self.assertRaises(ValueError):
+            rpqc.slhdsa_verify(b"bad-pk", b"msg", sig)
+        with self.assertRaises(ValueError):
+            rpqc.slhdsa_verify(pk, b"msg", b"bad-sig")
+
+    def test_bb84_seeded_reproducibility_and_validation(self):
+        with self.assertRaises(ValueError):
+            run_bb84_protocol(num_bits=0)
+        clean = run_bb84_protocol(num_bits=120, eavesdropper=False, seed=42)
+        self.assertEqual(clean["qber"], 0.0)
+        self.assertFalse(clean["eavesdropper_detected"])
+
+        attacked = run_bb84_protocol(num_bits=200, eavesdropper=True, seed=42)
+        self.assertGreater(attacked["qber"], 0.11)
+        self.assertTrue(attacked["eavesdropper_detected"])

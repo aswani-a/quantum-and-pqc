@@ -94,11 +94,7 @@ def benchmark_native_rust() -> dict:
     bin_path = "./rust_pqc/target/release/bench_native.exe" if os.name == "nt" else "./rust_pqc/target/release/bench_native"
     out = subprocess.check_output([bin_path], text=True)
     raw = json.loads(out.strip())
-    return {
-        "mldsa_sign": {"mean_ms": round(raw["mldsa_sign_ms"], 4)},
-        "mldsa_verify": {"mean_ms": round(raw["mldsa_verify_ms"], 4)},
-        "mlkem_handshake": {"mean_ms": round(raw["mlkem_handshake_ms"], 4)},
-    }
+    return raw
 
 def plot_three_way_comparison(py_res: dict, ffi_res: dict, nat_res: dict):
     ops = ["ML-DSA-65 Sign", "ML-DSA-65 Verify", "ML-KEM-768 Handshake"]

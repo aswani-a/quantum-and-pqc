@@ -84,10 +84,10 @@ pip install -r requirements.txt maturin
 
 Push-Location rust_pqc; cargo test --release; cargo build --release --bin bench_native; Pop-Location
 
-\$env:PYO3_USE_ABI3_FORWARD_COMPATIBILITY="1"
+$env:PYO3_USE_ABI3_FORWARD_COMPATIBILITY="1"
 maturin develop --release --manifest-path rust_pqc\Cargo.toml
 
-\$env:PYTHONPATH="."
+$env:PYTHONPATH="."
 python -m unittest discover -s tests -v
 python experiments\three_way_pqc_benchmark.py
 ```
