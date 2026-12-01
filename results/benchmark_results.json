@@ -15,47 +15,53 @@
   },
   "pure_python": {
     "mldsa_sign": {
-      "mean_ms": 63.0878,
-      "median_ms": 49.0732,
-      "p95_ms": 141.2582
+      "mean_ms": 75.6401,
+      "median_ms": 58.9901,
+      "p95_ms": 166.1248
     },
     "mldsa_verify": {
-      "mean_ms": 11.4449,
-      "median_ms": 11.3659,
-      "p95_ms": 12.0946
+      "mean_ms": 11.2718,
+      "median_ms": 11.2656,
+      "p95_ms": 11.369
     },
     "mlkem_handshake": {
-      "mean_ms": 11.4872,
-      "median_ms": 11.4389,
-      "p95_ms": 11.9421
+      "mean_ms": 11.4547,
+      "median_ms": 11.4499,
+      "p95_ms": 11.5642
     }
   },
   "rust_pyo3": {
     "mldsa_sign": {
-      "mean_ms": 0.6108,
-      "median_ms": 0.6044,
-      "p95_ms": 0.6391
+      "mean_ms": 0.6013,
+      "median_ms": 0.5997,
+      "p95_ms": 0.6192
     },
     "mldsa_verify": {
-      "mean_ms": 0.2621,
-      "median_ms": 0.26,
-      "p95_ms": 0.2733
+      "mean_ms": 0.2577,
+      "median_ms": 0.2571,
+      "p95_ms": 0.2652
     },
     "mlkem_handshake": {
-      "mean_ms": 0.1699,
-      "median_ms": 0.168,
-      "p95_ms": 0.1764
+      "mean_ms": 0.1653,
+      "median_ms": 0.1645,
+      "p95_ms": 0.1708
     }
   },
   "native_rust": {
     "mldsa_sign": {
-      "mean_ms": 1.4046
+      "mean_ms": 0.748,
+      "median_ms": 0.7458,
+      "p95_ms": 0.7682
     },
     "mldsa_verify": {
-      "mean_ms": 0.0929
+      "mean_ms": 0.095,
+      "median_ms": 0.0944,
+      "p95_ms": 0.0989
     },
     "mlkem_handshake": {
-      "mean_ms": 0.1615
+      "mean_ms": 0.1525,
+      "median_ms": 0.1519,
+      "p95_ms": 0.1569
     }
   }
 }
