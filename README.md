@@ -43,9 +43,9 @@ Benchmarked on **Linux x86_64 (Python 3.14)** comparing pure Python (`dilithium-
 
 | Operation | Pure Python Mean | Rust PyO3 Mean | Rust PyO3 Median | Rust PyO3 P95 | Native Rust Mean |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **ML-DSA-65 Sign** | `63.0878 ms` | `0.6108 ms` | `0.6044 ms` | `0.6391 ms` | `1.4046 ms` |
-| **ML-DSA-65 Verify** | `11.4449 ms` | `0.2621 ms` | `0.2600 ms` | `0.2733 ms` | `0.0929 ms` |
-| **ML-KEM-768 Handshake** | `11.4872 ms` | `0.1699 ms` | `0.1680 ms` | `0.1764 ms` | `0.1615 ms` |
+| **ML-DSA-65 Sign** | `75.6401 ms` | `0.6013 ms` | `0.5997 ms` | `0.6192 ms` | `0.7480 ms` |
+| **ML-DSA-65 Verify** | `11.2718 ms` | `0.2577 ms` | `0.2571 ms` | `0.2652 ms` | `0.0950 ms` |
+| **ML-KEM-768 Handshake** | `11.4547 ms` | `0.1653 ms` | `0.1645 ms` | `0.1708 ms` | `0.1525 ms` |
 
 ![3-Way PQC Latency Comparison](results/three_way_pqc_latency.png)
 
