@@ -123,6 +123,8 @@ class TestMalformedPqcInputsAndBB84EdgeCases(unittest.TestCase):
         attacked = run_bb84_protocol(num_bits=200, eavesdropper=True, seed=42)
         attacked_repeat = run_bb84_protocol(num_bits=200, eavesdropper=True, seed=42)
         self.assertEqual(attacked, attacked_repeat)
+        attacked_repeat = run_bb84_protocol(num_bits=200, eavesdropper=True, seed=42)
+        self.assertEqual(attacked, attacked_repeat)
         self.assertGreater(attacked["qber"], 0.11)
         self.assertTrue(attacked["eavesdropper_detected"])
 
