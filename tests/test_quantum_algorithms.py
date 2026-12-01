@@ -81,8 +81,6 @@ class TestRustPyO3Bindings(unittest.TestCase):
         self.assertTrue(rpqc.slhdsa_verify(pk, b"fips-205", sig))
         self.assertFalse(rpqc.slhdsa_verify(pk, b"tampered", sig))
 
-if __name__ == "__main__":
-    unittest.main()
 
 class TestMalformedPqcInputsAndBB84EdgeCases(unittest.TestCase):
     def test_mlkem_rejects_malformed_lengths(self):
@@ -123,5 +121,10 @@ class TestMalformedPqcInputsAndBB84EdgeCases(unittest.TestCase):
         self.assertFalse(clean["eavesdropper_detected"])
 
         attacked = run_bb84_protocol(num_bits=200, eavesdropper=True, seed=42)
+        attacked_repeat = run_bb84_protocol(num_bits=200, eavesdropper=True, seed=42)
+        self.assertEqual(attacked, attacked_repeat)
         self.assertGreater(attacked["qber"], 0.11)
         self.assertTrue(attacked["eavesdropper_detected"])
+
+if __name__ == "__main__":
+    unittest.main()

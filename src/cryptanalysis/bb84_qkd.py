@@ -10,7 +10,8 @@ def run_bb84_protocol(
 ) -> dict:
     """
     Educational simulation of BB84 quantum key distribution with optional
-    intercept-resend eavesdropping (Eve). Uses Python's RNG for simulation only.
+    intercept-resend eavesdropping (Eve). Uses seeded Python RNG and
+    seeded Qiskit Aer measurements for reproducible simulation.
     """
     if num_bits < 1:
         raise ValueError("num_bits must be >= 1")
@@ -35,7 +36,8 @@ def run_bb84_protocol(
             if eve_bases[i] == "X":
                 qc.h(0)
             qc.measure(0, 0)
-            eve_bit = int(next(iter(simulator.run(qc, shots=1).result().get_counts())))
+            eve_seed = rng.randint(0, 2**31 - 1) if seed is not None else None
+            eve_bit = int(next(iter(simulator.run(qc, shots=1, seed_simulator=eve_seed).result().get_counts())))
             qc = QuantumCircuit(1, 1)
             if eve_bit == 1:
                 qc.x(0)
@@ -45,7 +47,8 @@ def run_bb84_protocol(
         if bob_bases[i] == "X":
             qc.h(0)
         qc.measure(0, 0)
-        measured = int(next(iter(simulator.run(qc, shots=1).result().get_counts())))
+        bob_seed = rng.randint(0, 2**31 - 1) if seed is not None else None
+        measured = int(next(iter(simulator.run(qc, shots=1, seed_simulator=bob_seed).result().get_counts())))
         bob_results.append(measured)
 
     sifted_alice = [alice_bits[i] for i in range(num_bits) if alice_bases[i] == bob_bases[i]]

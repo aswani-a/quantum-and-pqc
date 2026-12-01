@@ -12,7 +12,7 @@ use slh_dsa::{
     Sha2_128f, Signature as SlhSignature, SigningKey as SlhSigningKey,
     VerifyingKey as SlhVerifyingKey,
 };
-use zeroize::ZeroizeOnDrop;
+use zeroize::{Zeroize, ZeroizeOnDrop};
 
 /// Wrapper that automatically wipes secret key material from Rust memory on drop.
 #[derive(ZeroizeOnDrop)]
@@ -31,9 +31,10 @@ pub fn mldsa_keygen<'py>(py: Python<'py>) -> PyResult<(Bound<'py, PyBytes>, Boun
 
 #[pyfunction]
 pub fn mldsa_sign<'py>(py: Python<'py>, sk_bytes: &[u8], message: &[u8]) -> PyResult<Bound<'py, PyBytes>> {
-    let enc_sk = EncodedSigningKey::<MlDsa65>::try_from(sk_bytes)
+    let mut enc_sk = EncodedSigningKey::<MlDsa65>::try_from(sk_bytes)
         .map_err(|_| PyValueError::new_err("Invalid ML-DSA-65 secret key length (expected 4032 B)"))?;
     let sk = SigningKey::<MlDsa65>::decode(&enc_sk);
+    enc_sk.as_mut_slice().zeroize();
     let sig: Signature<MlDsa65> = sk.sign(message);
     Ok(PyBytes::new(py, sig.encode().as_slice()))
 }
@@ -85,9 +86,10 @@ pub fn mlkem_decaps<'py>(
     dk_bytes: &[u8],
     ct_bytes: &[u8],
 ) -> PyResult<Bound<'py, PyBytes>> {
-    let enc_dk = Encoded::<<MlKem768 as KemCore>::DecapsulationKey>::try_from(dk_bytes)
+    let mut enc_dk = Encoded::<<MlKem768 as KemCore>::DecapsulationKey>::try_from(dk_bytes)
         .map_err(|_| PyValueError::new_err("Invalid ML-KEM-768 decapsulation key length (expected 2400 B)"))?;
     let dk = <MlKem768 as KemCore>::DecapsulationKey::from_bytes(&enc_dk);
+    enc_dk.as_mut_slice().zeroize();
     let ct = Ciphertext::<MlKem768>::try_from(ct_bytes)
         .map_err(|_| PyValueError::new_err("Invalid ML-KEM-768 ciphertext length (expected 1088 B)"))?;
     let ss = dk

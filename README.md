@@ -68,7 +68,7 @@ pip install -r requirements.txt maturin
 # Build & install Rust PyO3 extension
 PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 maturin develop --release --manifest-path rust_pqc/Cargo.toml
 
-# Run all 10 unit tests & generate benchmark JSON + plots
+# Run all 14 unit tests & generate benchmark JSON + plots
 PYTHONPATH=. python3 -m unittest discover -s tests -v
 PYTHONPATH=. python3 experiments/three_way_pqc_benchmark.py
 ```
